@@ -20,6 +20,8 @@ import { PerfilUsuario } from "../pages/PerfilUsuario";
 import { UserDashboard } from "../pages/UserDashboard";
 import { UserData } from "../pages/UserData";
 import { UserAddresses } from "../pages/UserAddresses";
+import { UserOrders } from "../pages/UserOrders";
+import { Checkout } from "../pages/Checkout";
 
 export const RouterManager = () => {
   const { session } = useAuth();
@@ -35,6 +37,14 @@ export const RouterManager = () => {
           <Route path="/DetalleProducto/:id" element={<DetalleProducto />} />
           {/* Aquí va el detalle de producto del usuario(cliente) */}
           <Route path="/cart" element={<Cart />} />
+          <Route
+            path="checkout"
+            element={
+              <AuthGuard isAllow={session?.user?.rol === "user"} redirectTo={session?.user?.rol === "admin" ? "/admin" : "/login?continuar=checkout"}>
+                <Checkout />
+              </AuthGuard>
+            }
+          />
           {/* Rutas de autenticación con MainLayout */}
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
@@ -56,7 +66,7 @@ export const RouterManager = () => {
             <Route index element={<UserDashboard />} />
             <Route path="data" element={<UserData />} />
             <Route path="addresses" element={<UserAddresses />} />
-            <Route path="orders" element={<p>Los pedidos aún no están disponibles en tu cuenta.</p>} />
+            <Route path="orders" element={<UserOrders />} />
             <Route path="favorites" element={<p>Los favoritos aún no están disponibles en tu cuenta.</p>} />
           </Route>
         </Route>

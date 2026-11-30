@@ -6,6 +6,7 @@ export const AccountNav = () => {
       <NavLink to="/perfil" end>Resumen</NavLink>
       <NavLink to="/perfil/data">Mis datos</NavLink>
       <NavLink to="/perfil/addresses">Mis direcciones</NavLink>
+      <NavLink to="/perfil/orders">Mis compras</NavLink>
     </nav>
   );
 };

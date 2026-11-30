@@ -44,12 +44,24 @@ export const CartProvider = ({ children }) => {
     setCart((prevCarro) => prevCarro.filter((planta) => planta.id !== plantaId));
   };
 
+  const applyOrderPrices = (items) => {
+    const prices = new Map(items.map(({ productoId, precioUnitario }) => [productoId, precioUnitario]));
+    setCart((current) => current.map((item) => prices.has(item.id) ? { ...item, precio: prices.get(item.id) } : item));
+  };
+
+  const clearPurchasedItems = (items) => {
+    const quantities = new Map(items.map(({ productoId, cantidad }) => [productoId, cantidad]));
+    setCart((current) => current
+      .map((item) => ({ ...item, count: item.count - (quantities.get(item.id) ?? 0) }))
+      .filter((item) => item.count > 0));
+  };
+
   const total = useMemo(() => {
     return cart.reduce((pt, item) => pt + item.precio * item.count, 0);
   }, [cart]);
 
   return (
-    <CartContext.Provider value={{ cart, addCart, removeFromCart, deletePlanta, total }}>
+    <CartContext.Provider value={{ cart, addCart, removeFromCart, deletePlanta, total, applyOrderPrices, clearPurchasedItems }}>
       {children}
     </CartContext.Provider>
   );

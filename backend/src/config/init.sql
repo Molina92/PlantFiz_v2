@@ -1,3 +1,4 @@
+-- Active: 1729899505784@@127.0.0.1@5432@plantfiz
 
 -- ==================================================
 --  SCRIPT DE CREACION DE TABLAS EN POSTGRESQL
@@ -30,6 +31,7 @@ CREATE TABLE direcciones (
     ciudad VARCHAR(100) NOT NULL,
     region VARCHAR(100) NOT NULL,
     codigo_postal VARCHAR(20),
+    referencias VARCHAR(300),
     CONSTRAINT fk_usuario_direccion FOREIGN KEY (id_usuario) REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
@@ -75,6 +77,7 @@ CREATE TABLE stock_plantas (
     CONSTRAINT fk_stock_planta FOREIGN KEY (id_planta) REFERENCES plantas (id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
+CREATE UNIQUE INDEX stock_plantas_id_planta_unico ON stock_plantas (id_planta);
 
 select * from stock_plantas
 
@@ -99,16 +102,23 @@ select * from imagenes_plantas
 CREATE TABLE pedidos (
     id SERIAL PRIMARY KEY,
     id_usuario INT NOT NULL,
-    id_direccion INT NOT NULL,
+    id_direccion INT,
     fecha_pedido TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(50) NOT NULL,
     direccion_texto VARCHAR(200) NOT NULL,
     ciudad_texto VARCHAR(100) NOT NULL,
     region_texto VARCHAR(100) NOT NULL,
     codigo_postal_texto VARCHAR(20) DEFAULT NULL,
+    referencias_texto VARCHAR(300),
+    total BIGINT NOT NULL,
+    clave_compra UUID,
+    huella_compra CHAR(64),
     CONSTRAINT fk_pedido_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_pedido_direccion FOREIGN KEY (id_direccion) REFERENCES direcciones (id) ON UPDATE CASCADE ON DELETE CASCADE
+    CONSTRAINT fk_pedido_direccion FOREIGN KEY (id_direccion) REFERENCES direcciones (id) ON UPDATE CASCADE ON DELETE SET NULL
 );
+
+CREATE UNIQUE INDEX pedidos_usuario_clave_compra_unica ON pedidos (id_usuario, clave_compra);
+CREATE INDEX pedidos_usuario_fecha_idx ON pedidos (id_usuario, fecha_pedido DESC, id DESC);
 
 -- ===============================
 -- 8. TABLA: pedido_plantas
@@ -119,9 +129,9 @@ CREATE TABLE pedido_plantas (
     id_planta INT NOT NULL,
     cantidad INT NOT NULL CHECK (cantidad >= 1),
     precio_unitario_planta INT NOT NULL,
+    nombre_planta_texto VARCHAR(100) NOT NULL,
     PRIMARY KEY (id_pedido, id_planta),
-    CONSTRAINT fk_pedidoplantas_pedido FOREIGN KEY (id_pedido) REFERENCES pedidos (id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_pedidoplantas_planta FOREIGN KEY (id_planta) REFERENCES plantas (id) ON UPDATE CASCADE ON DELETE CASCADE
+    CONSTRAINT fk_pedidoplantas_pedido FOREIGN KEY (id_pedido) REFERENCES pedidos (id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- ===============================
@@ -258,18 +268,3 @@ VALUES
 (8, 'http://localhost:3000/uploads/public/1740174262978-8b_Singonio.jpg'),
 (9, 'http://localhost:3000/uploads/public/1740174290417-9b_Singonio.jpg'),
 (10, 'http://localhost:3000/uploads/public/1740174365177-10b_ficusAli.jpg');
-
-
-
-
-select * from plantas where id='14';
-select * from stock_plantas where id_planta='14';
-
-select * from imagenes_plantas WHERE id_planta='14';
-
-select * from stock_plantas
--- Insertar datos en la tabla "direcciones"
-INSERT INTO direcciones (id_usuario, direccion, ciudad, region, codigo_postal) VALUES
-(33, 'Av. Siempre Viva 742', 'Springfield', 'Illinois', '62704'),
-(33, 'Calle Falsa 123', 'Ciudad Gótica', 'Nueva York', '10001'),
-(33, 'Paseo del Prado 56', 'Madrid', 'Madrid', '28014');

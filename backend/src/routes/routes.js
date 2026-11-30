@@ -2,6 +2,7 @@ const express = require('express');
 const userRoutes = require('./user.Routes');        //user 
 const productosRoutes = require('./productos.Routes');  //productos
 const uploadRoutes = require('./upload.Routes');    //uploads 
+const pedidosRoutes = require('./pedidos.routes');
 
 const router = express.Router();
 
@@ -11,5 +12,6 @@ const app = express();
 app.use('/user', userRoutes);  
 app.use('/productos', productosRoutes); 
 app.use('/uploads', uploadRoutes);     
+app.use('/pedidos', pedidosRoutes);
 
 module.exports = app;

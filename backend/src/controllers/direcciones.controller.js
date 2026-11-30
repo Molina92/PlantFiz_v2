@@ -46,7 +46,8 @@ const handleUpdateDirection = async (req, res, next) => {
             throw new Error('USER_NOT_FOUND');
         }
 
-        const updatedDirection = await Direcciones.updateDirection(id, direccion, ciudad, region, codigo_postal);
+        const updatedDirection = await Direcciones.updateDirection(id, user.id, direccion, ciudad, region, codigo_postal);
+        if (!updatedDirection) return res.status(404).json({ message: 'Dirección no encontrada' });
         res.status(200).json({ message: 'Dirección actualizada con éxito', data: updatedDirection });
 
     } catch (error) {
@@ -64,7 +65,8 @@ const handleDeleteDirection = async (req, res, next) => {
             throw new Error('USER_NOT_FOUND');
         }
 
-        const deletedDirection = await Direcciones.deleteDirection(id);
+        const deletedDirection = await Direcciones.deleteDirection(id, user.id);
+        if (!deletedDirection) return res.status(404).json({ message: 'Dirección no encontrada' });
         res.status(200).json({ message: 'Dirección eliminada con éxito', data: deletedDirection });
 
     } catch (error) {

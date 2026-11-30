@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Form } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useFieldValidation } from "../hooks/useFieldValidation";
 import { ENDPOINT } from "../config/constants";
@@ -14,6 +14,7 @@ const requiredMessages = {
 export const LoginForm = () => {
   const { handleSession } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [error, setError] = useState('');
   const { fieldErrors, revalidateField, validateFields } = useFieldValidation(requiredMessages);
   const [formData, setFormData] = useState({
@@ -45,7 +46,7 @@ export const LoginForm = () => {
       if (data.user.rol === "admin") {
         navigate("/admin");
       } else {
-        navigate("/perfil");
+        navigate(searchParams.get("continuar") === "checkout" ? "/checkout" : "/perfil", { replace: true });
       }
 
 

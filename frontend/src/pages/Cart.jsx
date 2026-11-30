@@ -72,7 +72,8 @@ const Cart = () => {
             <p className="store-order-total" aria-live="polite">
               <span>Total</span> <strong>{formatPrice(total)}</strong>
             </p>
-            <p className="store-order-note">El pago en línea aún no está disponible.</p>
+            <Link to="/checkout" className="store-button mb-2">Continuar con la compra</Link>
+            <p className="store-order-note">Compra simulada, sin cobro real.</p>
           </aside>
         </div>
       )}

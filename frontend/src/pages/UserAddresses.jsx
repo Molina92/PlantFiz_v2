@@ -66,6 +66,7 @@ export const UserAddresses = () => {
                     <div><dt>Ciudad</dt><dd>{address.ciudad}</dd></div>
                     <div><dt>Región</dt><dd>{address.region}</dd></div>
                     <div><dt>Código postal</dt><dd>{address.codigo_postal || "No registrado"}</dd></div>
+                    {address.referencias && <div><dt>Referencias</dt><dd>{address.referencias}</dd></div>}
                   </dl>
                   <div className="store-account-actions">
                     <button

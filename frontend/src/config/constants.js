@@ -26,7 +26,11 @@ export const ENDPOINT = {
   getAddresses: `${URLBASE}/user/directions/`,        // GET (necesita token)
   createAddress: `${URLBASE}/user/directions/createDirection`, // POST (necesita token)
   updateAddress: `${URLBASE}/user/directions/updateDirection`, // PUT (necesita token)
-  deleteAddress: `${URLBASE}/user/directions/deleteDirection`, // DELETE (necesita token)
+    deleteAddress: `${URLBASE}/user/directions/deleteDirection`, // DELETE (necesita token)
+
+  // Compras
+  createOrder: `${URLBASE}/pedidos`,
+  myOrders: `${URLBASE}/pedidos/mis-pedidos`,
 
   // Productos (Faltan subrutas de productos)
   productos: `${URLBASE}/productos` // GET 
