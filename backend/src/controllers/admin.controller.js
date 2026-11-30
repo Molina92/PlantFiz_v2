@@ -1,6 +1,7 @@
 const { listarUsuarios, obtenerUsuario } = require("../models/adminUsuarios");
-const { listarParaDespacho, avanzarDespacho, ConflictoCompra } = require("../models/pedidos");
+const { listarParaDespacho, obtenerParaDespacho, avanzarDespacho, ConflictoCompra } = require("../models/pedidos");
 const { obtenerPlantas } = require("../models/plantas");
+const { obtenerResumen } = require("../models/adminResumen");
 
 const estados = ["Pendiente", "Despachado", "Entregado"];
 const limite = 20;
@@ -19,7 +20,12 @@ const listado = (clave, buscar) => async (req, res, next) => {
     }
 };
 
-const productos = listado("productos", (_query, limit, offset) => obtenerPlantas(limit, offset));
+const productos = listado("productos", ({ stock }, limit, offset) => {
+    if (stock !== undefined && stock !== "agotado") {
+        throw new ConflictoCompra("STOCK_INVALIDO", "Filtro de stock inválido.", {}, 400);
+    }
+    return obtenerPlantas(limit, offset, stock === "agotado");
+});
 const usuarios = listado("usuarios", ({ q = "" }, limit, offset) => {
     if (typeof q !== "string" || q.length > 100 || q.includes("\0")) {
         throw new ConflictoCompra("BUSQUEDA_INVALIDA", "La búsqueda no es válida.", {}, 400);
@@ -45,6 +51,18 @@ const fichaUsuario = async (req, res, next) => {
     }
 };
 
+const fichaPedido = async (req, res, next) => {
+    const id = entero(req.params.id);
+    if (!id) return res.sendStatus(404);
+    try {
+        const pedido = await obtenerParaDespacho(id);
+        if (!pedido) return res.status(404).json({ message: "Pedido no encontrado." });
+        return res.json({ pedido });
+    } catch (error) {
+        return next(error);
+    }
+};
+
 const cambiarDespacho = async (req, res, next) => {
     const id = entero(req.params.id);
     const { estado, seguimiento } = req.body ?? {};
@@ -61,4 +79,12 @@ const cambiarDespacho = async (req, res, next) => {
     }
 };
 
-module.exports = { productos, usuarios, fichaUsuario, pedidos, cambiarDespacho };
+const resumen = async (_req, res, next) => {
+    try {
+        return res.json({ resumen: await obtenerResumen() });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+module.exports = { productos, usuarios, fichaUsuario, pedidos, fichaPedido, cambiarDespacho, resumen };

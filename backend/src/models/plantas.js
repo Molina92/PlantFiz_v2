@@ -32,8 +32,9 @@ const ficha = `
     LEFT JOIN LATERAL (SELECT cantidad FROM stock_plantas WHERE id_planta = p.id ORDER BY id LIMIT 1) s ON true
     LEFT JOIN LATERAL (SELECT imagen_url FROM imagenes_plantas WHERE id_planta = p.id ORDER BY id LIMIT 1) i ON true`;
 
-const obtenerPlantas = async (limit = 12, offset = 0) =>
-    (await DB.query(`${ficha} ORDER BY p.id LIMIT $1 OFFSET $2`, [limit, offset])).rows;
+const obtenerPlantas = async (limit = 12, offset = 0, soloAgotadas = false) =>
+    (await DB.query(`${ficha} ${soloAgotadas ? "WHERE COALESCE(s.cantidad, 0) = 0" : ""}
+        ORDER BY p.id LIMIT $1 OFFSET $2`, [limit, offset])).rows;
 
 const ObtenerPlantaPorId = async (id) =>
     (await DB.query(`${ficha} WHERE p.id = $1`, [id])).rows[0];

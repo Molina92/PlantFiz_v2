@@ -4,6 +4,7 @@ import axios from "axios";
 import { ENDPOINT } from "../config/constants";
 import { useAuth } from "../hooks/useAuth";
 import { formatPrice } from "../utils/formatPrice";
+import { formatOrderAddress } from "../utils/orderDisplay";
 import "./Purchase.css";
 
 const dateFormat = new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short" });
@@ -74,9 +75,18 @@ export const UserOrders = () => {
                 <dl className="store-purchase-order-footer">
                   <div>
                     <dt>Dirección de despacho</dt>
-                    <dd>{[order.direccion.direccion, order.direccion.ciudad, order.direccion.region, order.direccion.codigoPostal].filter(Boolean).join(", ")}</dd>
+                    <dd>{formatOrderAddress(order.direccion)}</dd>
                     {order.direccion.referencias && <dd>Referencias: {order.direccion.referencias}</dd>}
                   </div>
+                  {order.estadoDespacho && (
+                    <div>
+                      <dt>Estado de despacho</dt>
+                      <dd>{order.estadoDespacho}</dd>
+                      {order.seguimiento && <dd>Seguimiento: {order.seguimiento}</dd>}
+                      {order.despachadoEn && <dd>Despachado: {dateFormat.format(new Date(order.despachadoEn))}</dd>}
+                      {order.entregadoEn && <dd>Entregado: {dateFormat.format(new Date(order.entregadoEn))}</dd>}
+                    </div>
+                  )}
                   <div>
                     <dt>Total del pedido</dt>
                     <dd><strong>{formatPrice(order.total)}</strong></dd>

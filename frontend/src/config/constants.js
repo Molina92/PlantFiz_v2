@@ -32,9 +32,11 @@ export const ENDPOINT = {
   createOrder: `${URLBASE}/pedidos`,
   myOrders: `${URLBASE}/pedidos/mis-pedidos`,
   adminProducts: `${URLBASE}/admin/productos`,
+  adminSummary: `${URLBASE}/admin/resumen`,
   adminUsers: `${URLBASE}/admin/usuarios`,
   adminUser: (id) => `${URLBASE}/admin/usuarios/${id}`,
   adminOrders: `${URLBASE}/admin/pedidos`,
+  adminOrder: (id) => `${URLBASE}/admin/pedidos/${id}`,
   dispatchOrder: (id) => `${URLBASE}/admin/pedidos/${id}/despacho`,
 
   // Productos (Faltan subrutas de productos)

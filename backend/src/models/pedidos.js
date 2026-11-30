@@ -147,24 +147,29 @@ const listar = async (correo) => {
     return rows.map(serializarPedido);
 };
 
+const consultaDespacho = `SELECT ${columnasPedido}, json_build_object(
+    'id', u.id, 'nombre', u.nombre, 'apellido', u.apellido, 'correo', u.correo
+) AS cliente FROM pedidos p JOIN usuarios u ON u.id = p.id_usuario`;
+
 const listarParaDespacho = async (estado, limit, offset) => {
     const { rows } = await DB.query(
-        `SELECT ${columnasPedido}, json_build_object(
-            'id', u.id, 'nombre', u.nombre, 'apellido', u.apellido, 'correo', u.correo
-         ) AS cliente
-         FROM pedidos p JOIN usuarios u ON u.id = p.id_usuario
-         WHERE ($1::varchar IS NULL OR p.estado_despacho = $1)
+        `${consultaDespacho} WHERE ($1::varchar IS NULL OR p.estado_despacho = $1)
          ORDER BY p.fecha_pedido DESC, p.id DESC LIMIT $2 OFFSET $3`, [estado, limit, offset]
     );
     return rows.map(serializarPedido);
 };
 
+const obtenerParaDespacho = async (id) => {
+    const { rows: [pedido] } = await DB.query(`${consultaDespacho} WHERE p.id = $1`, [id]);
+    return pedido ? serializarPedido(pedido) : null;
+};
+
 const avanzarDespacho = async (id, estado, seguimiento) => {
     const { rows: [pedido] } = await DB.query(
-        `UPDATE pedidos SET estado_despacho = $2,
-           seguimiento = CASE WHEN $2 = 'Despachado' THEN $3 ELSE seguimiento END,
-           despachado_en = CASE WHEN $2 = 'Despachado' THEN CURRENT_TIMESTAMP ELSE despachado_en END,
-           entregado_en = CASE WHEN $2 = 'Entregado' THEN CURRENT_TIMESTAMP ELSE entregado_en END
+        `UPDATE pedidos SET estado_despacho = $2::text,
+           seguimiento = CASE WHEN $2::text = 'Despachado' THEN $3::text ELSE seguimiento END,
+           despachado_en = CASE WHEN $2::text = 'Despachado' THEN CURRENT_TIMESTAMP ELSE despachado_en END,
+           entregado_en = CASE WHEN $2::text = 'Entregado' THEN CURRENT_TIMESTAMP ELSE entregado_en END
          WHERE id = $1 AND estado = 'Completado' AND estado_despacho = $4
          RETURNING id, estado_despacho AS "estadoDespacho", seguimiento,
             despachado_en AS "despachadoEn", entregado_en AS "entregadoEn"`,
@@ -176,4 +181,4 @@ const avanzarDespacho = async (id, estado, seguimiento) => {
     throw new ConflictoCompra("DESPACHO_INVALIDO", "No se puede aplicar ese cambio al estado actual. Actualiza el listado.");
 };
 
-module.exports = { crear, listar, ConflictoCompra, listarParaDespacho, avanzarDespacho };
+module.exports = { crear, listar, ConflictoCompra, listarParaDespacho, obtenerParaDespacho, avanzarDespacho };

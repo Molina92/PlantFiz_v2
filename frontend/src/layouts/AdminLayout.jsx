@@ -1,36 +1,22 @@
 import { Outlet } from "react-router-dom";
 import { AdminNav } from "../components/AdminNav";
 import { useAuth } from "../hooks/useAuth";
-import { Container, Row, Col } from "react-bootstrap";
 import "./AdminLayout.css";
 
 export const AdminLayout = () => {
   const { session } = useAuth();
   return (
-    <Container fluid className="admin-layout">
-      <Row>
-        {/* Sidebar - Columna izquierda */}
-        <Col md={3} className="sidebar-column">
-          <AdminNav /> {/* Tu componente de sidebar */}
-        </Col>
-
-        {/* Contenido principal - Columna derecha */}
-        <Col md={9} className="p-4 content-column">
-          {/* Encabezado del dashboard */}
-          <div className="admin-header mb-4">
-            <h1>Panel de Administración</h1>
-            <p className="text-muted">
-              Bienvenido, {session?.user?.nombre} {session?.user?.apellido}
-            </p>
-          </div>
-
-          {/* Contenido dinámico de las rutas hijas */}
-          <div className="admin-content">
-            <Outlet />{" "}
-            {/* Aquí se renderizará ProductCatalog u otros componentes */}
-          </div>
-        </Col>
-      </Row>
-    </Container>
+    <div className="admin-layout">
+      <a className="admin-skip" href="#admin-content">Saltar al contenido</a>
+      <AdminNav />
+      <main className="admin-content" id="admin-content" tabIndex={-1}>
+        <header className="admin-header">
+          <p className="admin-kicker">PlantFiz</p>
+          <h1>Panel de administración</h1>
+          <p className="mb-0">Bienvenido, {session?.user?.nombre} {session?.user?.apellido}</p>
+        </header>
+        <Outlet />
+      </main>
+    </div>
   );
 };

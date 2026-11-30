@@ -22,6 +22,9 @@ import { UserData } from "../pages/UserData";
 import { UserAddresses } from "../pages/UserAddresses";
 import { UserOrders } from "../pages/UserOrders";
 import { Checkout } from "../pages/Checkout";
+import { AdminDashboard } from "../pages/AdminDashboard";
+import { AdminUserDetail, AdminUsers } from "../pages/AdminUsers";
+import { AdminOrderDetail, AdminOrders } from "../pages/AdminOrders";
 
 export const RouterManager = () => {
   const { session } = useAuth();
@@ -83,9 +86,12 @@ export const RouterManager = () => {
             </AuthGuard>
           }
         >
-          <Route index element={"Panel de administración"} />
+          <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminCatalogPage />} />
-          <Route path="users" element={"<AdminUsersPage />"} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="users/:id" element={<AdminUserDetail />} />
+          <Route path="orders" element={<AdminOrders />} />
+          <Route path="orders/:id" element={<AdminOrderDetail />} />
 
           <Route path="AdminEditarInfoProducto/:id"element={<AdminEditarInfoProducto />} />
           <Route path="AdminAgregarProducto" element={<AdminAgregarProducto />} /> 
