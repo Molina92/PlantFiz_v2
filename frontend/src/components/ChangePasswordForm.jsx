@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Button, Container } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { ENDPOINT } from "../config/constants";
@@ -58,61 +58,51 @@ export const ChangePasswordForm = ({ setEditPassword }) => {
   };
 
   return (
-    <Container className="p-3">
-      <Container className="d-flex">
-        <h3 className="mb-4">Cambiar Contraseña</h3>
-      </Container>
-      <Container className="d-flex mt-4">
-        <Form
-          className="w-50 border p-4 rounded shadow-sm"
-          onSubmit={handleSubmit}
-        >
-          <Form.Group controlId="formContrasenaActual" className="mb-3">
-            <Form.Label>Contraseña Actual</Form.Label>
-            <Form.Control
-              type="password"
-              name="contrasenaActual"
-              value={formData.contrasenaActual}
-              onChange={handleOnChange}
-              required
-            />
-          </Form.Group>
+    <div className="store-account-card store-account-form">
+      <h3>Cambiar contraseña</h3>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group controlId="formContrasenaActual" className="mb-3">
+          <Form.Label>Contraseña actual</Form.Label>
+          <Form.Control
+            type="password"
+            name="contrasenaActual"
+            value={formData.contrasenaActual}
+            onChange={handleOnChange}
+            required
+          />
+        </Form.Group>
 
-          <Form.Group controlId="formNuevaContrasena" className="mb-3">
-            <Form.Label>Nueva Contraseña</Form.Label>
-            <Form.Control
-              type="password"
-              name="contrasenaNueva"
-              value={formData.contrasenaNueva}
-              onChange={handleOnChange}
-              required
-            />
-          </Form.Group>
+        <Form.Group controlId="formNuevaContrasena" className="mb-3">
+          <Form.Label>Nueva contraseña</Form.Label>
+          <Form.Control
+            type="password"
+            name="contrasenaNueva"
+            value={formData.contrasenaNueva}
+            onChange={handleOnChange}
+            required
+          />
+        </Form.Group>
 
-          <Form.Group controlId="formConfirmarNuevaContrasena" className="mb-3">
-            <Form.Label>Confirmar Nueva Contraseña</Form.Label>
-            <Form.Control
-              type="password"
-              name="confirmacionContrasenaNueva"
-              value={formData.confirmacionContrasenaNueva}
-              onChange={handleOnChange}
-              required
-            />
-          </Form.Group>
+        <Form.Group controlId="formConfirmarNuevaContrasena" className="mb-3">
+          <Form.Label>Confirmar nueva contraseña</Form.Label>
+          <Form.Control
+            type="password"
+            name="confirmacionContrasenaNueva"
+            value={formData.confirmacionContrasenaNueva}
+            onChange={handleOnChange}
+            required
+          />
+        </Form.Group>
 
-          {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-          <Container className="d-flex justify-content-center align-items-center mt-4 gap-5">
-            <Button variant="dark" type="submit">
-              Guardar
-            </Button>
-
-            <Button variant="dark" onClick={handleSubmitCancel}>
-              Volver
-            </Button>
-          </Container>
-        </Form>
-      </Container>
-    </Container>
+        <div className="store-account-actions">
+          <button className="store-button" type="submit">Guardar</button>
+          <button className="store-button store-button-outline" type="button" onClick={handleSubmitCancel}>
+            Volver
+          </button>
+        </div>
+      </Form>
+    </div>
   );
 };

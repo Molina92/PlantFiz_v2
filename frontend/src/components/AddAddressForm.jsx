@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Button, Container } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import { ENDPOINT } from "../config/constants";
 import { useAuth } from "../hooks/useAuth";
 import axios from "axios";
@@ -38,10 +38,10 @@ export const AddAddressForm = ({ setAddAddress }) => {
   };
 
   return (
-    <Container className="mt-4">
-      <h3>Añadir Dirección</h3>
-      <Form className="mt-3" onSubmit={handleSubmit}>
-        <Form.Group className="mb-3">
+    <div className="store-account-card store-account-form">
+      <h3>Añadir dirección</h3>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3" controlId="add-address-street">
           <Form.Label>Dirección</Form.Label>
           <Form.Control
             type="text"
@@ -52,7 +52,7 @@ export const AddAddressForm = ({ setAddAddress }) => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-3">
+        <Form.Group className="mb-3" controlId="add-address-city">
           <Form.Label>Ciudad</Form.Label>
           <Form.Control
             type="text"
@@ -63,7 +63,7 @@ export const AddAddressForm = ({ setAddAddress }) => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-3">
+        <Form.Group className="mb-3" controlId="add-address-region">
           <Form.Label>Región</Form.Label>
           <Form.Control
             type="text"
@@ -74,8 +74,8 @@ export const AddAddressForm = ({ setAddAddress }) => {
           />
         </Form.Group>
 
-        <Form.Group className="mb-3">
-          <Form.Label>Código Postal</Form.Label>
+        <Form.Group className="mb-3" controlId="add-address-postcode">
+          <Form.Label>Código postal</Form.Label>
           <Form.Control
             type="text"
             name="codigo_postal"
@@ -84,15 +84,13 @@ export const AddAddressForm = ({ setAddAddress }) => {
           />
         </Form.Group>
 
-        <div className="d-flex justify-content-between">
-          <Button variant="secondary" onClick={() => setAddAddress(false)}>
+        <div className="store-account-actions">
+          <button className="store-button" type="submit">Guardar cambios</button>
+          <button className="store-button store-button-outline" type="button" onClick={() => setAddAddress(false)}>
             Cancelar
-          </Button>
-          <Button variant="primary" type="submit">
-            Guardar Cambios
-          </Button>
+          </button>
         </div>
       </Form>
-    </Container>
+    </div>
   );
 };

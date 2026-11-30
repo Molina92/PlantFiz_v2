@@ -56,8 +56,8 @@ export const RouterManager = () => {
             <Route index element={<UserDashboard />} />
             <Route path="data" element={<UserData />} />
             <Route path="addresses" element={<UserAddresses />} />
-            <Route path="orders" element={"<UserOrders />"} />
-            <Route path="favorites" element={"<UserFavorites />"} />
+            <Route path="orders" element={<p>Los pedidos aún no están disponibles en tu cuenta.</p>} />
+            <Route path="favorites" element={<p>Los favoritos aún no están disponibles en tu cuenta.</p>} />
           </Route>
         </Route>
 

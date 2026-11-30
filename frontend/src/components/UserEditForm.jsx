@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Button, Container } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { ENDPOINT } from "../config/constants";
@@ -60,68 +60,58 @@ export const UserEditForm = ({ setEditData }) => {
   };
 
   return (
-    <Container className="p-3">
-      <Container className="d-flex">
-        <h3 className="mb-4">Editar Datos</h3>
-      </Container>
-      <Container className="d-flex mt-4">
-        <Form
-          className="w-50 border p-4 rounded shadow-sm"
-          onSubmit={handleSubmit}
-        >
-          <Form.Group controlId="formRut" className="mb-3">
-            <Form.Label>RUT</Form.Label>
-            <Form.Control
-              type="text"
-              name="rut"
-              value={formData.rut}
-              onChange={handleOnChange}
-            />
-          </Form.Group>
+    <div className="store-account-card store-account-form">
+      <h3>Editar datos</h3>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group controlId="formRut" className="mb-3">
+          <Form.Label>RUT</Form.Label>
+          <Form.Control
+            type="text"
+            name="rut"
+            value={formData.rut}
+            onChange={handleOnChange}
+          />
+        </Form.Group>
 
-          <Form.Group controlId="formNombre" className="mb-3">
-            <Form.Label>Nombre</Form.Label>
-            <Form.Control
-              type="text"
-              name="nombre"
-              value={formData.nombre}
-              onChange={handleOnChange}
-            />
-          </Form.Group>
+        <Form.Group controlId="formNombre" className="mb-3">
+          <Form.Label>Nombre</Form.Label>
+          <Form.Control
+            type="text"
+            name="nombre"
+            value={formData.nombre}
+            onChange={handleOnChange}
+          />
+        </Form.Group>
 
-          <Form.Group controlId="formApellido" className="mb-3">
-            <Form.Label>Apellido</Form.Label>
-            <Form.Control
-              type="text"
-              name="apellido"
-              value={formData.apellido}
-              onChange={handleOnChange}
-            />
-          </Form.Group>
+        <Form.Group controlId="formApellido" className="mb-3">
+          <Form.Label>Apellido</Form.Label>
+          <Form.Control
+            type="text"
+            name="apellido"
+            value={formData.apellido}
+            onChange={handleOnChange}
+          />
+        </Form.Group>
 
-          <Form.Group controlId="formTelefono" className="mb-3">
-            <Form.Label>Teléfono</Form.Label>
-            <Form.Control
-              type="text"
-              name="telefono"
-              value={formData.telefono}
-              onChange={handleOnChange}
-            />
-          </Form.Group>
+        <Form.Group controlId="formTelefono" className="mb-3">
+          <Form.Label>Teléfono</Form.Label>
+          <Form.Control
+            type="text"
+            name="telefono"
+            value={formData.telefono}
+            onChange={handleOnChange}
+          />
+        </Form.Group>
 
-          {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-          <Container className="d-flex justify-content-center align-items-center mt-4 gap-5">
-            <Button variant="dark" type="submit">
-              Guardar
-            </Button>
-
-            <Button variant="dark" onClick={handleSubmitCancel}>
-              Cancelar
-            </Button>
-          </Container>
-        </Form>
-      </Container>
-    </Container>
+        <div className="store-account-actions">
+          <button className="store-button" type="submit">Guardar</button>
+          <button className="store-button store-button-outline" type="button" onClick={handleSubmitCancel}>
+            Cancelar
+          </button>
+        </div>
+      </Form>
+    </div>
   );
 };
