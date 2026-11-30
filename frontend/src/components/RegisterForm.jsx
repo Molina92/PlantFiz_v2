@@ -29,7 +29,6 @@ export const RegisterForm = () => {
     correo: "",
     contrasena: "",
     telefono: "",
-    rol: "user",
   });
 
   const handleOnChange = (event) => {

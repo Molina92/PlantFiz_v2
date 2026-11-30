@@ -25,15 +25,15 @@ const getUser = async (correo) => {
     }
 };
 
-const createUser = async (rut, nombre, apellido, correo, contrasena, telefono, rol = 'user') => {
+const createUser = async (rut, nombre, apellido, correo, contrasena, telefono) => {
     try {
         const SQLQuery = `
-            INSERT INTO usuarios (rut, nombre, apellido, correo, contrasena, telefono, rol)
-            VALUES ($1, $2, $3, $4, $5, $6, $7) 
+            INSERT INTO usuarios (rut, nombre, apellido, correo, contrasena, telefono)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING rut, nombre, apellido, correo, telefono, rol
         `;
 
-        const result = await DB.query(SQLQuery, [rut, nombre, apellido, correo, contrasena, telefono, rol]);
+        const result = await DB.query(SQLQuery, [rut, nombre, apellido, correo, contrasena, telefono]);
 
         if (!result.rowCount) throw new Error('REGISTER_ERROR');
 

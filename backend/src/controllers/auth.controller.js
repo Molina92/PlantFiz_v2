@@ -39,7 +39,7 @@ const handleLogin = async (req, res, next) => {
 
 const handleRegister = async (req, res, next) => {
     try {
-        const { rut, nombre, apellido, correo, contrasena, telefono, rol } = req.body;
+        const { rut, nombre, apellido, correo, contrasena, telefono } = req.body;
 
         const emailExists = await Auth.getUser(correo);
         if (emailExists) {
@@ -47,7 +47,7 @@ const handleRegister = async (req, res, next) => {
         }
 
         const hashedPassword = await bcrypt.hash(contrasena, 10);
-        const newUser = await Auth.createUser(rut, nombre, apellido, correo, hashedPassword, telefono, rol);
+        const newUser = await Auth.createUser(rut, nombre, apellido, correo, hashedPassword, telefono);
 
         res.status(201).json({ message: 'Usuario creado con éxito', user: newUser });
 

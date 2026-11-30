@@ -268,3 +268,4 @@ VALUES
 (8, 'http://localhost:3000/uploads/public/1740174262978-8b_Singonio.jpg'),
 (9, 'http://localhost:3000/uploads/public/1740174290417-9b_Singonio.jpg'),
 (10, 'http://localhost:3000/uploads/public/1740174365177-10b_ficusAli.jpg');
+

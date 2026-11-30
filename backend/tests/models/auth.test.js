@@ -88,24 +88,24 @@ describe('AUTH MODEL TESTS', () => {
             let correo = 'correo@correo.com';
             let contrasena = '12345678';
             let telefono = '12345678';
-            let rol = 'user';
-
             let userMock = {
                 rut,
                 nombre,
                 apellido,
                 correo,
-                contrasena,
                 telefono,
-                rol
+                rol: 'user'
             };
 
             DB.query.mockResolvedValue({ rows: [userMock], rowCount: 1 });
 
-            const result = await createUser(rut, nombre, apellido, correo, contrasena, telefono, rol);
+            const result = await createUser(rut, nombre, apellido, correo, contrasena, telefono);
 
             expect(result).toEqual(userMock);
-            expect(DB.query).toHaveBeenCalledTimes(1);
+            expect(DB.query).toHaveBeenCalledWith(
+                expect.stringMatching(/INSERT INTO usuarios \(rut, nombre, apellido, correo, contrasena, telefono\)/),
+                [rut, nombre, apellido, correo, contrasena, telefono]
+            );
         });
 
         test('Crear usuario - Error al crear usuario', async () => {
@@ -115,11 +115,9 @@ describe('AUTH MODEL TESTS', () => {
             let correo = 'correo@correo.com';
             let contrasena = '12345678';
             let telefono = '12345678';
-            let rol = 'user';
-
             DB.query.mockResolvedValue({ rows: [], rowCount: 0 });
 
-            await expect(createUser(rut, nombre, apellido, correo, contrasena, telefono, rol)).rejects.toThrow('REGISTER_ERROR');
+            await expect(createUser(rut, nombre, apellido, correo, contrasena, telefono)).rejects.toThrow('REGISTER_ERROR');
         });
     });
 
