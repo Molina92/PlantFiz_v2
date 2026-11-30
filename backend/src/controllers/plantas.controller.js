@@ -1,125 +1,106 @@
-const bcrypt = require('bcrypt');
-const plantas= require('../models/plantas');
-const { DB } = require('../config/db');
+const plantas = require("../models/plantas");
+const { guardarImagen, deshacerImagen, ImagenInvalida } = require("../helpers/imagenes");
 
-//Obtener todos los productos
+const entero = (value, min = 0, max = 2147483647) => {
+    if (typeof value === "string" && /^\d+$/.test(value)) value = Number(value);
+    return Number.isInteger(value) && value >= min && value <= max ? value : null;
+};
+
+const campos = { nombre_planta: 100, origen: 100, descripcion_hojas: 4000, ideal_para: 4000, agua: 250, luz: 250 };
+const validarProducto = (body, crear) => {
+    if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+    if (Object.keys(body).some((key) => !Object.hasOwn(campos, key) && !["precio", "cantidad", "imagen_url"].includes(key))) return null;
+    const datos = {};
+    for (const [campo, maximo] of Object.entries(campos)) {
+        if (!Object.hasOwn(body, campo)) continue;
+        if (typeof body[campo] !== "string") return null;
+        const valor = body[campo].trim();
+        if (valor.length > maximo || valor.includes("\0") || (campo === "nombre_planta" && !valor)) return null;
+        datos[campo] = valor || null;
+    }
+    for (const campo of ["precio", "cantidad"]) {
+        if (!Object.hasOwn(body, campo)) continue;
+        const valor = entero(body[campo]);
+        if (valor === null) return null;
+        datos[campo] = valor;
+    }
+    if (crear && (!datos.nombre_planta || datos.precio === undefined || datos.cantidad === undefined)) return null;
+    if (Object.hasOwn(body, "imagen_url")) {
+        const url = body.imagen_url;
+        if (typeof url !== "string" || url.length > 2048 || !/^(?:https?:\/\/[^\s]+|\/uploads\/public\/[\w.-]+)$/i.test(url)) return null;
+        datos.imagen_url = url;
+    }
+    return datos;
+};
+
 const handleGetAllPlantas = async (req, res, next) => {
+    const limit = entero(req.query.limit ?? "12", 1, 100);
+    if (limit === null) return res.status(400).json({ message: "Límite de productos inválido." });
     try {
-        const { limit } = req.query;  //destructuring de limit de query
-        const ListadoPlantas = await plantas.obtenerPlantas(limit);
-
-        if (!ListadoPlantas) {
-            throw new Error('PLANT_GET_ERROR');
-        }
-
-        res.json({
-            message: 'Plantas obtenidas correctamente',
-            plantas: ListadoPlantas,
-           
-        });
-
-
+        return res.json({ message: "Plantas obtenidas correctamente", plantas: await plantas.obtenerPlantas(limit) });
     } catch (error) {
-        next(error);
+        return next(error);
     }
-}
+};
 
-//Obtener un producto por id con GET
 const handleGetPlanta = async (req, res, next) => {
+    const id = entero(req.params.id, 1);
+    if (id === null) return res.sendStatus(404);
     try {
-        const { id } = req.params;
-        const unaPlanta = await plantas.ObtenerPlantaPorId(id);
-        if (!unaPlanta) {
-            throw new Error('PLANT_GET_ERROR');
-        }
-
-        res.json({
-            message: 'Planta obtenida correctamente',
-            planta: unaPlanta
-        });
+        const planta = await plantas.ObtenerPlantaPorId(id);
+        if (!planta) return res.status(404).json({ message: "Planta no encontrada." });
+        return res.json({ message: "Planta obtenida correctamente", planta });
     } catch (error) {
-        next(error);
+        return next(error);
     }
 };
 
-
-//Agregar un producto con POST  
-const handlePostPlanta = async (req, res, next) => {
-    try {
-        const { nombre_planta, precio, origen, descripcion_hojas, ideal_para, agua, luz, cantidad, imagen_url} = req.body;
-        const response = await plantas.agregarPlanta(nombre_planta, precio, origen, descripcion_hojas, ideal_para, agua, luz, cantidad, imagen_url);
-        
-        res.json ({
-            message: 'Planta agregada correctamente',
-            data: response 
-
-        })
-
-    } catch (error) {
-        next(error);
+const guardarProducto = (crear) => async (req, res, next) => {
+    const id = crear ? null : entero(req.params.id, 1);
+    if (!crear && id === null) return res.sendStatus(404);
+    const datos = validarProducto(req.body, crear);
+    if (!datos || (crear && !req.file && !datos.imagen_url) || (!crear && !req.file && !Object.keys(datos).length)) {
+        return res.status(400).json({ message: "Revisa los campos del producto y la imagen." });
     }
-}
 
-
-//Editar un producto con PATCH
-
-const handleEditPlanta = async (req, res, next) => {
+    let imagen;
     try {
-        const { id } = req.params;
-        const cambios = req.body;
-
-        if (!cambios || Object.keys(cambios).length === 0) {
-            return res.status(400).json({ message: "No se proporcionaron cambios para actualizar" });
+        if (req.file) {
+            imagen = await guardarImagen(req.file);
+            datos.imagen_url = imagen.url;
         }
-
-        // Verificar si la planta existe
-        const plantaExistente = await DB.query('SELECT * FROM plantas WHERE id = $1', [id]);
-
-        if (plantaExistente.rows.length === 0) {
-            return res.status(404).json({ message: "Planta no encontrada" });
+        let planta;
+        if (crear) {
+            const { nombre_planta, precio, origen, descripcion_hojas, ideal_para, agua, luz, cantidad, imagen_url } = datos;
+            planta = await plantas.agregarPlanta(nombre_planta, precio, origen, descripcion_hojas, ideal_para, agua, luz, cantidad, imagen_url);
+        } else {
+            planta = await plantas.editarPlanta(id, datos);
         }
-
-        const editado = await plantas.editarPlanta(id, cambios);
-
-        res.json({
-            message: "Planta actualizada correctamente",
-            data: editado
-        });
-
+        if (!planta) {
+            await deshacerImagen(imagen);
+            return res.status(404).json({ message: "Planta no encontrada." });
+        }
+        return res.status(crear ? 201 : 200).json({ data: planta });
     } catch (error) {
-        console.error(error);
-        next(error);
+        await deshacerImagen(imagen);
+        if (error instanceof ImagenInvalida) return res.status(400).json({ message: error.message });
+        return next(error);
     }
 };
 
-
-
-
-
-
-// eliminar una planta 
 const handleDeletePlanta = async (req, res, next) => {
+    const id = entero(req.params.id, 1);
+    if (id === null) return res.sendStatus(404);
     try {
-        const { id } = req.params;
-        const borrada =  await plantas.eliminarPlanta(id);
-
-        res.status (200).json({
-            message: 'Planta eliminada correctamente',
-            data: borrada
-        });
-
-
+        const planta = await plantas.eliminarPlanta(id);
+        if (!planta) return res.status(404).json({ message: "Planta no encontrada." });
+        return res.json({ data: planta });
     } catch (error) {
-        next(error);
+        return next(error);
     }
-}
-
-
+};
 
 module.exports = {
-    handleGetAllPlantas,
-    handlePostPlanta,
-    handleEditPlanta,
-    handleDeletePlanta,
-    handleGetPlanta
-}                   
+    handleGetAllPlantas, handleGetPlanta, handleDeletePlanta,
+    handlePostPlanta: guardarProducto(true), handleEditPlanta: guardarProducto(false),
+};

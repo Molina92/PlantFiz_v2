@@ -105,6 +105,10 @@ CREATE TABLE pedidos (
     id_direccion INT,
     fecha_pedido TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(50) NOT NULL,
+    estado_despacho VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
+    despachado_en TIMESTAMPTZ,
+    entregado_en TIMESTAMPTZ,
+    seguimiento VARCHAR(100),
     direccion_texto VARCHAR(200) NOT NULL,
     ciudad_texto VARCHAR(100) NOT NULL,
     region_texto VARCHAR(100) NOT NULL,
@@ -113,12 +117,15 @@ CREATE TABLE pedidos (
     total BIGINT NOT NULL,
     clave_compra UUID,
     huella_compra CHAR(64),
+    CONSTRAINT pedidos_estado_despacho_check CHECK (estado_despacho IN ('Pendiente', 'Despachado', 'Entregado')),
     CONSTRAINT fk_pedido_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios (id) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT fk_pedido_direccion FOREIGN KEY (id_direccion) REFERENCES direcciones (id) ON UPDATE CASCADE ON DELETE SET NULL
 );
 
 CREATE UNIQUE INDEX pedidos_usuario_clave_compra_unica ON pedidos (id_usuario, clave_compra);
 CREATE INDEX pedidos_usuario_fecha_idx ON pedidos (id_usuario, fecha_pedido DESC, id DESC);
+CREATE INDEX pedidos_fecha_idx ON pedidos (fecha_pedido DESC, id DESC);
+CREATE INDEX pedidos_despacho_fecha_idx ON pedidos (estado_despacho, fecha_pedido DESC, id DESC);
 
 -- ===============================
 -- 8. TABLA: pedido_plantas

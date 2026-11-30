@@ -12,6 +12,8 @@ class ConflictoCompra extends Error {
 
 const columnasPedido = `
     p.id, p.fecha_pedido AS "fecha", p.estado, p.total,
+    p.estado_despacho AS "estadoDespacho", p.despachado_en AS "despachadoEn",
+    p.entregado_en AS "entregadoEn", p.seguimiento,
     json_build_object(
         'direccion', p.direccion_texto, 'ciudad', p.ciudad_texto,
         'region', p.region_texto, 'codigoPostal', p.codigo_postal_texto,
@@ -145,4 +147,33 @@ const listar = async (correo) => {
     return rows.map(serializarPedido);
 };
 
-module.exports = { crear, listar, ConflictoCompra };
+const listarParaDespacho = async (estado, limit, offset) => {
+    const { rows } = await DB.query(
+        `SELECT ${columnasPedido}, json_build_object(
+            'id', u.id, 'nombre', u.nombre, 'apellido', u.apellido, 'correo', u.correo
+         ) AS cliente
+         FROM pedidos p JOIN usuarios u ON u.id = p.id_usuario
+         WHERE ($1::varchar IS NULL OR p.estado_despacho = $1)
+         ORDER BY p.fecha_pedido DESC, p.id DESC LIMIT $2 OFFSET $3`, [estado, limit, offset]
+    );
+    return rows.map(serializarPedido);
+};
+
+const avanzarDespacho = async (id, estado, seguimiento) => {
+    const { rows: [pedido] } = await DB.query(
+        `UPDATE pedidos SET estado_despacho = $2,
+           seguimiento = CASE WHEN $2 = 'Despachado' THEN $3 ELSE seguimiento END,
+           despachado_en = CASE WHEN $2 = 'Despachado' THEN CURRENT_TIMESTAMP ELSE despachado_en END,
+           entregado_en = CASE WHEN $2 = 'Entregado' THEN CURRENT_TIMESTAMP ELSE entregado_en END
+         WHERE id = $1 AND estado = 'Completado' AND estado_despacho = $4
+         RETURNING id, estado_despacho AS "estadoDespacho", seguimiento,
+            despachado_en AS "despachadoEn", entregado_en AS "entregadoEn"`,
+        [id, estado, seguimiento, estado === "Despachado" ? "Pendiente" : "Despachado"]
+    );
+    if (pedido) return pedido;
+    const { rowCount } = await DB.query("SELECT 1 FROM pedidos WHERE id = $1", [id]);
+    if (!rowCount) throw new ConflictoCompra("PEDIDO_NO_ENCONTRADO", "Pedido no encontrado.", {}, 404);
+    throw new ConflictoCompra("DESPACHO_INVALIDO", "No se puede aplicar ese cambio al estado actual. Actualiza el listado.");
+};
+
+module.exports = { crear, listar, ConflictoCompra, listarParaDespacho, avanzarDespacho };

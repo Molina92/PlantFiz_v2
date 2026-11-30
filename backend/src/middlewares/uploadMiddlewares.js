@@ -1,22 +1,18 @@
-const multer = require('multer');
-const path = require('path');
+const multer = require("multer");
 
-const storage = multer.diskStorage({   // donde se guarda el archivo en este caso el servidor tambien puede ser servidor 
-	destination: (req, file, cb) => {
-		const type = req.query.type;
-		if (type === 'private') {
-			cb(null, path.join(__dirname, '../..', 'uploads', 'private'));
-		} else {
-			cb(null, path.join(__dirname, '../..', 'uploads', 'public'));
-		}
-	},
-	filename: (req, file, cb) => {
-		cb(null, `${Date.now()}-${file.originalname}`);   //cb=callback mas nombre del archivo 
-	},
+const uploader = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024, files: 4, fields: 12, fieldSize: 16 * 1024 },
 });
 
-const uploader = multer({ storage });
-
-module.exports = {
-	uploader,
+const recibirArchivos = (parse) => (req, res, next) => {
+    parse(req, res, (error) => {
+        if (!error) return next();
+        const grande = error.code === "LIMIT_FILE_SIZE";
+        return res.status(grande ? 413 : 400).json({
+            message: grande ? "Cada imagen debe pesar como máximo 5 MB." : "No se pudo leer la carga de imágenes.",
+        });
+    });
 };
+
+module.exports = { uploader, recibirArchivos };

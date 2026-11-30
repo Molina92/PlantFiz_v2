@@ -1,4 +1,5 @@
 import placeholder from "../assets/plant.svg";
+import { URLBASE } from "../config/constants";
 
 // eslint-disable-next-line react/prop-types -- The image receives scalar fields from the plant record.
 const PlantImage = ({ src, alt, loading = "lazy" }) => (
@@ -6,7 +7,7 @@ const PlantImage = ({ src, alt, loading = "lazy" }) => (
     key={src}
     className="store-plant-image"
     data-placeholder={src ? undefined : "true"}
-    src={src || placeholder}
+    src={src?.startsWith("/uploads/public/") ? `${(URLBASE ?? "").replace(/\/$/, "")}${src}` : src || placeholder}
     alt={alt}
     loading={loading}
     onError={(event) => {

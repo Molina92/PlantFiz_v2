@@ -1,5 +1,7 @@
 const { Router } = require('express');
-const { uploader } = require('../middlewares/uploadMiddlewares'); 
+const { uploader, recibirArchivos } = require('../middlewares/uploadMiddlewares');
+const { validateToken } = require('../middlewares/validationMiddleware');
+const { requireAdmin } = require('../middlewares/requireAdmin');
 const {uploadSingle,
 	uploadMultiple,
 	getPublicFile,
@@ -8,10 +10,10 @@ const {uploadSingle,
 
 const router = Router();
 
-router.post('/', uploader.single('file'), uploadSingle);    //  POST - Subir una imagen   file=nombre del formulario en el frontend
-router.post('/multiple', uploader.array('files'), uploadMultiple);   //POst - Subir multiples imagenes
+router.post('/', validateToken, requireAdmin, recibirArchivos(uploader.single('file')), uploadSingle);
+router.post('/multiple', validateToken, requireAdmin, recibirArchivos(uploader.array('files', 4)), uploadMultiple);
 
-router.get('/public/:filename', getPublicFile);   //GET - Obtener un archivo(imagen)
-router.get('/private/:filename', getPrivateFile);  // GET - Obtener  archivos(imagenes)
+router.get('/public/:filename', getPublicFile); 
+router.get('/private/:filename', validateToken, requireAdmin, getPrivateFile);
 
 module.exports = router;
